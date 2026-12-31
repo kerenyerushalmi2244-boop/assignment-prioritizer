@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="אפליקציה פשוטה ונקייה לסטודנטים לתיעדוף מטלות והגשות לפי תאריך הגשה ומשקל בציון.">
+  <title>מתעדף מטלות והגשות לסמסטר</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#tasks-section">דילוג לרשימת המטלות</a>
+
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-text">
+        <p class="eyebrow">כלי עזר לסטודנטים</p>
+        <h1>מתעדף מטלות והגשות לסמסטר</h1>
+        <p class="subtitle">מזינים את המטלות ורואים מיד במה להתחיל קודם — בלי הרשמה ובלי לשלוח מידע החוצה.</p>
+      </div>
+      <div class="today-badge" id="today-display" aria-label="התאריך של היום"></div>
+    </header>
+
+    <main>
+      <section class="card form-card" aria-labelledby="form-heading">
+        <div class="card-header">
+          <h2 id="form-heading">הוספת מטלה חדשה</h2>
+          <p class="card-hint">ממלאים את הפרטים ובוחרים את הקטגוריה שמתאימה למטלה.</p>
+        </div>
+
+        <form id="assignment-form" novalidate>
+          <div class="form-grid">
+            <div class="field field-wide">
+              <label for="course-input">שם קורס</label>
+              <input
+                type="text"
+                id="course-input"
+                name="course"
+                placeholder="למשל: מבוא לפסיכולוגיה"
+                autocomplete="off"
+                maxlength="80"
+                required
+              >
+            </div>
+
+            <div class="field field-wide">
+              <label for="title-input">שם מטלה</label>
+              <input
+                type="text"
+                id="title-input"
+                name="title"
+                placeholder="למשל: עבודה מסכמת"
+                autocomplete="off"
+                maxlength="120"
+                required
+              >
+            </div>
+
+            <div class="field">
+              <label for="due-date-input">תאריך הגשה</label>
+              <input
+                type="date"
+                id="due-date-input"
+                name="dueDate"
+                required
+              >
+            </div>
+
+            <div class="field">
+              <label for="weight-input">משקל בציון (%)</label>
+              <input
+                type="number"
+                id="weight-input"
+                name="weight"
+                placeholder="למשל: 20"
+                min="0"
+                max="100"
+                step="any"
+                inputmode="decimal"
+                required
+              >
+            </div>
+
+            <div class="field">
+              <label for="category-input">סיווג המטלה</label>
+              <select id="category-input" name="category" required>
+                <option value="" disabled selected>בחרי קטגוריה…</option>
+                <option value="urgent">חשובות ודחופות</option>
+                <option value="important">חשובות ולא דחופות</option>
+                <option value="later">לא דחופות ולא חשובות</option>
+              </select>
+            </div>
+          </div>
+
+          <p class="form-error" id="form-error" role="alert" hidden></p>
+          <p class="form-status" id="form-status" role="status" hidden></p>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="submit-btn">הוספת מטלה</button>
+            <button type="button" class="btn btn-ghost" id="cancel-edit-btn" hidden>ביטול עריכה</button>
+          </div>
+        </form>
+      </section>
+
+      <details class="rules-panel">
+        <summary>איך האפליקציה מארגנת את המטלות?</summary>
+        <div class="rules-content">
+          <ul class="rules-list">
+            <li>
+              <span class="rule-badge badge-urgent">חשובות ודחופות</span>
+              מטלות שסיווגת לטיפול מיידי.
+            </li>
+            <li>
+              <span class="rule-badge badge-important">חשובות ולא דחופות</span>
+              מטלות שסיווגת לתכנון ולהתחלה מוקדמת.
+            </li>
+            <li>
+              <span class="rule-badge badge-later">לא דחופות ולא חשובות</span>
+              מטלות שסיווגת כפחות דחופות כרגע.
+            </li>
+          </ul>
+          <p class="rules-note">
+            את בוחרת בעצמך את הקטגוריה לכל מטלה בהוספה או בעריכה. בתצוגת <strong>הכל</strong> מוצגות כל המטלות הפתוחות לפי <strong>תאריך הגשה</strong> (מהקרוב ביותר והלאה). כשיש אותו תאריך הגשה, מטלה עם משקל גבוה יותר בציון מופיעה קודם.
+          </p>
+        </div>
+      </details>
+
+      <section id="tasks-section" class="tasks-section" aria-labelledby="tasks-heading">
+        <div class="tasks-toolbar">
+          <h2 id="tasks-heading" class="visually-hidden">רשימת המטלות</h2>
+
+          <div class="filter-bar" role="group" aria-label="סינון מטלות לפי קטגוריה">
+            <button
+              type="button"
+              class="filter-btn filter-urgent"
+              data-filter="urgent"
+              aria-pressed="false"
+            >
+              <span>חשובות ודחופות</span>
+              <span class="count-pill" id="count-urgent">0</span>
+            </button>
+
+            <button
+              type="button"
+              class="filter-btn filter-important"
+              data-filter="important"
+              aria-pressed="false"
+            >
+              <span>חשובות ולא דחופות</span>
+              <span class="count-pill" id="count-important">0</span>
+            </button>
+
+            <button
+              type="button"
+              class="filter-btn filter-later"
+              data-filter="later"
+              aria-pressed="false"
+            >
+              <span>לא דחופות ולא חשובות</span>
+              <span class="count-pill" id="count-later">0</span>
+            </button>
+
+            <button
+              type="button"
+              class="filter-btn filter-all"
+              data-filter="all"
+              aria-pressed="true"
+            >
+              <span>הכל</span>
+              <span class="count-pill" id="count-all">0</span>
+            </button>
+          </div>
+
+          <button
+            type="button"
+            class="filter-btn filter-submitted"
+            data-filter="submitted"
+            aria-pressed="false"
+          >
+            <span>הוגשו</span>
+            <span class="count-pill" id="count-submitted">0</span>
+          </button>
+        </div>
+
+        <p class="view-caption" id="view-caption"></p>
+
+        <div id="tasks-list" class="tasks-list" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>הנתונים נשמרים מקומית בדפדפן שלך בלבד (<code>localStorage</code>) — ללא הרשמה וללא שרת.</p>
+    </footer>
+  </div>
+
+  <div class="visually-hidden" id="live-announcer" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
